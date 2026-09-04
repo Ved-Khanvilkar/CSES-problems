@@ -90,34 +90,39 @@ int main()
     cout.tie(nullptr);
     int n;
     cin >> n;
-    vector<vector<char>> grid(n, vector<char>(n));
-    vector<vector<int>> dp(n, vector<int>(n, -1e9));
+    vector<string> arr(n);
     for (int i = 0; i < n; i++)
+        cin >> arr[i];
+    vector<int> nextrow(n);
+    if (arr[n - 1][n - 1] == '.')
+        nextrow[n - 1] = 1;
+    else
+        nextrow[n - 1] = 0;
+    for (int i = n - 2; i >= 0; i--)
     {
-        for (int j = 0; j< n; j++)
-        {
-            cin >> grid[i][j];
-            if (grid[i][j] == '*') dp[i][j] = 0;
-        }
+        if (arr[n - 1][i] == '.')
+            nextrow[i] = nextrow[i + 1];
+        else
+            nextrow[i] = 0;
     }
-    if (grid[n - 1][n -1] == '.') dp[n - 1][n - 1] = 1;
-    else dp[n - 1][n - 1] = 0;
-
-    for (int i = n - 1; i >= 0; i--)
+    for (int i = n - 2; i >= 0; i--)
     {
+        vector<int> currentrow(n);
         for (int j = n - 1; j >= 0; j--)
         {
-            if (i == n - 1 && j == n -1)continue;
-            if (grid[i][j] == '*')dp[i][j] = 0;
-            else {
-            int ans1 = i < n - 1 ? dp[i + 1][j] : 0;
-            int ans2 = j < n - 1 ? dp[i][j + 1] : 0;
-            dp[i][j] = (ans1 + ans2) % MOD;
-
+            if (i == n - 1 && j == n - 1)
+                continue;
+            if (arr[i][j] == '*')
+                currentrow[j] = 0;
+            else
+            {
+                int ans1 = i < n - 1 ? nextrow[j] : 0;
+                int ans2 = j < n - 1 ? currentrow[j + 1] : 0;
+                currentrow[j] = (ans1 + ans2) % MOD;
             }
         }
+        nextrow = currentrow;
     }
-    cout << dp[0][0] << '\n';
-
+    cout << nextrow[0] << '\n';
     return 0;
 }
