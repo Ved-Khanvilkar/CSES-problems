@@ -82,20 +82,42 @@ void _print(const map<T, V> &m)
         _print(i), cerr << " ";
     cerr << "}";
 }
-
+long long dp[5005][5005];
+long long rec(int i, int j, vector<long long> &v, vector<vector<long long>> &dp)
+{
+    if (i > j)
+        return 0;
+    if (dp[i][j] != -1)
+        return dp[i][j];
+    long long firstpos = v[i] + min(rec(i + 2, j, v, dp), rec(i + 1, j - 1, v, dp));
+    long long secondpos = v[j] + min(rec(i + 1, j - 1, v, dp), rec(i, j - 2, v, dp));
+    return dp[i][j] = max(firstpos, secondpos);
+}
 int main()
 {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
     cout.tie(nullptr);
+    // recursive code
+    int n;
+    cin >> n;
+    vector<long long> v(n);
+    for (auto &x : v)
+        cin >> x;
+    vector<vector<long long>> dp(
+        n, vector<long long>(n, -1));
+    cout << rec(0, n - 1, v, dp);
+
+    /* (iterative code)
+
     int n;
     cin >> n;
     vector<int> v(n);
     for (auto &x : v)
         cin >> x;
     vector<vector<long long>> dp(n, vector<long long>(n));
-    // dp[i][j] == from range [i, j] how much would player one scores considering what he can do int the next moves..best possible 
-    // by also trying to optimize the second player score on the second operation.. 
+    // dp[i][j] == from range [i, j] how much would player one scores considering what he can do int the next moves..best possible
+    // by also trying to optimize the second player score on the second operation..
     for (int i = n - 1; i >= 0; i--)
     {
         for (int j = i; j < n; j++)
@@ -113,5 +135,6 @@ int main()
         }
     }
     cout << dp[0][n - 1] << '\n';
+    */
     return 0;
 }
